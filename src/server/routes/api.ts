@@ -365,6 +365,57 @@ export function createApiRoutes(gameRedis: GameRedis): express.Router {
     }
   });
 
+  // ===== DEBUG/TEST ENDPOINTS =====
+
+  router.post('/api/generate-test-votes', async (req, res): Promise<void> => {
+    try {
+      // Step 1: Get question ID from request body
+      const { questionId } = req.body;
+      if (!questionId) {
+        res.status(400).json({ error: 'questionId is required' });
+        return;
+      }
+
+      // Step 2: Verify question exists
+      const question = await gameRedis.getQuestion(questionId);
+      if (!question) {
+        res.status(404).json({ error: 'Question not found' });
+        return;
+      }
+
+      // Step 3: Generate 25 random votes with test usernames
+      const testVotes = [];
+      for (let i = 1; i <= 25; i++) {
+        const testVote = {
+          userId: `test-user-${i}`,
+          questionId,
+          value: Math.floor(Math.random() * 21) - 10, // Random value between -10 and 10
+          timestamp: new Date().toISOString(),
+        };
+        
+        // Add vote to Redis
+        await gameRedis.addVote(testVote);
+        testVotes.push(testVote);
+      }
+
+      // Step 4: Get updated vote histogram
+      const voteHistogram = await gameRedis.getVoteHistogram(questionId);
+
+      // Step 5: Return success response
+      res.json({
+        type: 'test_votes_generated',
+        success: true,
+        votesGenerated: testVotes.length,
+        testVotes,
+        voteHistogram,
+        message: 'Test votes generated successfully',
+      });
+    } catch (error) {
+      console.error('Error generating test votes:', error);
+      res.status(500).json({ error: 'Failed to generate test votes' });
+    }
+  });
+
   // Removed select-question endpoint - questions are now user-submitted
 
   return router;

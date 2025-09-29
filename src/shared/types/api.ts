@@ -29,6 +29,9 @@ export const API_ENDPOINTS = {
   
   // Question management
   QUESTIONS: '/api/questions',
+  
+  // Debug/Test endpoints
+  GENERATE_TEST_VOTES: '/api/generate-test-votes',
 } as const;
 
 // ===== REQUEST/RESPONSE TYPES =====
@@ -139,6 +142,21 @@ export type QuestionDetailsResponse = {
 export type QuestionsResponse = {
   type: 'questions';
   submittedQuestions: Question[];
+  message?: string;
+};
+
+// Debug/Test endpoints
+// POST /api/generate-test-votes
+export type GenerateTestVotesRequest = {
+  questionId: string;
+};
+
+export type GenerateTestVotesResponse = {
+  type: 'test_votes_generated';
+  success: boolean;
+  votesGenerated: number;
+  testVotes: Vote[];
+  voteHistogram: VoteHistogram;
   message?: string;
 };
 
